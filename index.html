@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Protocolo PROA ITU — HGR-IESS 2026 v2.1</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;700&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+    @page page-adult { size: A3 landscape; margin: 10mm; }
+    @page page-special { size: A4 portrait; margin: 10mm; }
+    .page-adult { page: page-adult; }
+    .page-special { page: page-special; }
+
+    @media print {
+        html, body { background: white !important; margin: 0 !important; padding: 0 !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+        body { display: block !important; }
+        .page-container { box-shadow: none !important; margin: 0 !important; padding: 0 !important; width: 100% !important; min-height: auto !important; height: auto !important; page-break-after: always; break-after: page; }
+        .page-container:last-child { page-break-after: auto; break-after: auto; }
+        .box, .preview-box { page-break-inside: avoid; break-inside: avoid; }
+        .no-print { display: none !important; }
+        .page-adult-preview, .page-special-preview { width: auto; min-height: auto; padding: 0; }
+    }
+
+    body { font-family: 'Inter', sans-serif; background-color: #cbd5e1; color: #0f172a; margin: 0; padding: 18px 0; }
+    .preview-box { margin: 0 auto 24px auto; background: white; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.25); }
+    .page-adult-preview { width: 1100px; min-height: 778px; padding: 14px 18px; box-sizing: border-box; }
+    .page-special-preview { width: 780px; min-height: 1100px; padding: 14px 18px; box-sizing: border-box; }
+
+    h1, h2, .header-font { font-family: 'Roboto Condensed', sans-serif; }
+
+    .doc-header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 3px solid #065f46; padding-bottom: 6px; margin-bottom: 8px; }
+    .h1-main { font-size: 22pt; font-weight: 900; color: #065f46; line-height: 1; letter-spacing: -0.3px; }
+    .h2-sub { font-size: 9.5pt; font-weight: 700; color: #ea580c; margin-top: 3px; }
+    .h-meta-1 { font-size: 8.5pt; color: #334155; font-weight: 700; text-transform: uppercase; }
+    .h-meta-2 { background: #065f46; color: white; font-size: 8.5pt; font-weight: 700; padding: 2px 10px; margin-top: 4px; border-radius: 3px; display: inline-block; }
+
+    .page-title-bar { font-size: 11pt; font-weight: 800; color: #0f172a; padding: 5px 10px; background: linear-gradient(90deg, #d1fae5, #a7f3d0); border-left: 5px solid #10b981; margin-bottom: 6px; border-radius: 3px; }
+    .epid-bar { background: #f5f3ff; border: 1px solid #c4b5fd; border-radius: 4px; padding: 5px 8px; margin-bottom: 7px; font-size: 8pt; line-height: 1.3; }
+    .ped-bar { background: #ecfeff; border-color: #67e8f9; }
+    .preg-bar { background: #fdf2f8; border-color: #f9a8d4; }
+
+    .layout-3col { display: grid; grid-template-columns: 27% 39% 34%; gap: 7px; }
+    .layout-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+
+    .box { border: 1px solid #94a3b8; border-radius: 4px; margin-bottom: 6px; overflow: hidden; background: #fff; }
+    .box-header { background-color: #0f172a; color: white; padding: 4px 7px; font-weight: 700; font-size: 9pt; text-transform: uppercase; border-bottom: 3px solid #f97316; text-align: center; line-height: 1.2; }
+    .box-content { padding: 6px 7px; font-size: 8.4pt; line-height: 1.35; }
+
+    .section-title { color: white; font-weight: 900; font-size: 11pt; text-align: center; padding: 5px; border-bottom: 3px solid #f97316; text-transform: uppercase; letter-spacing: 0.5px; }
+    .section-ped { background: #0e7490; }
+    .section-preg { background: #be185d; }
+    .section-uro { background: #6d28d9; }
+
+    .t-custom { width: 100%; border-collapse: collapse; font-size: 7.9pt; table-layout: fixed; }
+    .t-custom th { background: #f1f5f9; border: 1px solid #cbd5e1; padding: 3px 4px; text-align: left; font-weight: 700; color: #334155; line-height: 1.25; }
+    .t-custom td { border: 1px solid #cbd5e1; padding: 3px 4px; vertical-align: top; line-height: 1.3; word-wrap: break-word; }
+
+    .score-row { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding: 2px 0; font-size: 7.6pt; line-height: 1.3; }
+    .score-row:last-child { border-bottom: none; }
+    .points { background: #cbd5e1; font-weight: 800; min-width: 24px; text-align: center; border-radius: 3px; font-size: 7.6pt; padding: 1px 5px; margin-left: 5px; flex-shrink: 0; }
+
+    .txt-red { color: #b91c1c; font-weight: 800; }
+    .txt-blue { color: #1e40af; font-weight: 700; }
+    .txt-green { color: #15803d; font-weight: 700; }
+    .txt-dose { font-weight: 800; color: #b91c1c; font-size: 8pt; }
+    .bg-sub { background: #f8fafc; border: 1px solid #e2e8f0; padding: 4px; border-radius: 3px; margin-bottom: 4px; }
+
+    .tag { font-size: 6.5pt; font-weight: 800; padding: 1px 4px; border-radius: 2px; vertical-align: middle; margin-left: 3px; letter-spacing: 0.3px; color: white; }
+    .new-tag { background: #16a34a; }
+    .upd-tag { background: #0284c7; }
+    .loc-tag { background: #7c3aed; }
+    .crit-tag { background: #dc2626; }
+    .star { color: #dc2626; font-weight: 900; font-size: 9pt; }
+
+    .pearl { background: #fffbeb; border-left: 3px solid #f59e0b; padding: 4px 6px; font-size: 7.6pt; border-radius: 2px; margin-top: 4px; color: #78350f; line-height: 1.35; }
+    .local-pearl { background: #f5f3ff; border-left: 3px solid #7c3aed; padding: 4px 6px; font-size: 7.6pt; border-radius: 2px; margin-top: 4px; color: #4c1d95; line-height: 1.35; }
+    .warning-box { background: #fef2f2; border-left: 3px solid #dc2626; padding: 4px 6px; font-size: 7.6pt; border-radius: 2px; margin-top: 4px; color: #7f1d1d; line-height: 1.35; }
+    .new-box { background: #ecfdf5; border-left: 3px solid #10b981; padding: 4px 6px; font-size: 7.6pt; border-radius: 2px; margin-top: 4px; color: #064e3b; line-height: 1.35; }
+
+    .footer-box { border-top: 2px solid #94a3b8; padding-top: 5px; margin-top: 8px; }
+    .ref-text { font-size: 7pt; color: #475569; line-height: 1.3; }
+</style>
+</head>
+<body>
+
+<!-- ====================================================================== -->
+<!-- PÁGINA 1 — A3 HORIZONTAL — ADULTO (mujer y varón, no embarazada)      -->
+<!-- ====================================================================== -->
+<div class="page-container page-adult preview-box page-adult-preview">
+
+    <div class="doc-header">
+        <div style="width:72%;">
+            <div class="h1-main header-font">INFECCIÓN DEL TRACTO URINARIO (ITU)</div>
+            <div class="h2-sub header-font">GUÍA RÁPIDA PROA · IDSA 2025 cUTI · EAU 2025 · ADAPTADA A EPIDEMIOLOGÍA LOCAL HGR-IESS 2025</div>
+        </div>
+        <div style="width:28%; text-align:right;">
+            <div class="h-meta-1">Hospital General Riobamba — IESS</div>
+            <div class="h-meta-2">COMITÉ PROA · v2.1 · 2026</div>
+        </div>
+    </div>
+
+    <div class="page-title-bar">PÁGINA 1 — ADULTO (mujer y varón, no embarazada, sin sonda permanente) · ★ SHORTER IS BETTER ★ Pielonefritis/cUTI 5-7 días = 10-14 días (IDSA 2025; Meta-análisis CMI 2025)</div>
+
+    <!-- EPIDEMIOLOGÍA LOCAL -->
+    <div class="epid-bar">
+        <span class="tag loc-tag">EPIDEMIOLOGÍA HGR-IESS 2025</span>
+        <b> Muestras urinarias (cartillas institucionales 2025):</b>
+        <i>Escherichia coli</i> es el patógeno más frecuente — productora de Beta-Lactamasa de Espectro Extendido (BLEE) <b class="text-red-700">~45-55 %</b> ·
+        <i>Klebsiella pneumoniae</i> BLEE <b class="text-red-700">~40 %</b>, resistencia a Ertapenem <b class="text-red-700">~21 %</b> (alerta de Enterobacterias Resistentes a Carbapenémicos —CRE— emergente) ·
+        <i>Pseudomonas aeruginosa</i> urinaria: resistencia a Piperacilina/Tazobactam <b class="text-red-700">~44 %</b>, a Meropenem <b class="text-red-700">~40 %</b>, a Amikacina solo <b class="text-green-700">~5 %</b> ·
+        <i>Enterococcus</i> spp.: sensibilidad conservada a Ampicilina y Vancomicina ·
+        <b>Sensibilidades preservadas (E. coli):</b> Fosfomicina <b class="text-green-700">&gt;95 %</b>, Nitrofurantoína <b class="text-green-700">~90 %</b>, Amikacina <b class="text-green-700">~95 %</b>.
+    </div>
+
+    <!-- LAYOUT 3 COLUMNAS -->
+    <div class="layout-3col">
+
+        <!-- ============== COLUMNA 1: CLASIFICACIÓN + SCORES ============== -->
+        <div>
+
+            <!-- CLASIFICACIÓN IDSA 2025 CORREGIDA -->
+            <div class="box">
+                <div class="box-header" style="background:#065f46;">1. Clasificación IDSA 2025 · BASADA EN SIGNOS SISTÉMICOS<span class="tag crit-tag">NUEVA</span></div>
+                <div class="box-content" style="background:#f8fafc;">
+                    <div class="new-box" style="margin-top:0; margin-bottom:5px;">
+                        <b>🆕 CAMBIO MAYOR IDSA 2025:</b> La clasificación NO depende del sexo, ni de anomalías estructurales per se. Depende de la <b>presencia o ausencia de signos sistémicos</b> que sugieran extensión más allá de la vejiga.
+                    </div>
+
+                    <div class="bg-sub" style="border-left:3px solid #22c55e;">
+                        <div style="font-weight:700; color:#14532d; font-size:8.2pt;">ITU NO COMPLICADA</div>
+                        <div style="font-size:7.8pt;">
+                            Síntomas <b>solo del tracto urinario inferior</b> (disuria, polaquiuria, urgencia, dolor suprapúbico) · <b>SIN fiebre</b> · <b>SIN dolor lumbar/costovertebral</b> · <b>SIN signos sistémicos</b> (taquicardia, hipotensión, confusión, escalofríos).
+                            <br><b style="color:#15803d;">🆕 Aplica a MUJERES Y a VARONES.</b>
+                        </div>
+                    </div>
+
+                    <div class="bg-sub" style="border-left:3px solid #dc2626;">
+                        <div style="font-weight:700; color:#7f1d1d; font-size:8.2pt;">ITU COMPLICADA (cUTI)</div>
+                        <div style="font-size:7.8pt;">
+                            Cualquiera de: <b>fiebre &gt; 38 °C</b> · escalofríos · dolor en flanco/costovertebral (pielonefritis) · náuseas/vómitos · taquicardia · hipotensión · alteración del estado mental · <b>bacteriemia</b>.
+                            <br><b style="color:#7f1d1d;">🆕 El sexo NO define la clasificación.</b>
+                        </div>
+                    </div>
+
+                    <div class="new-box" style="margin-top:5px;">
+                        <b>SUBESTRATIFICACIÓN PARA EL TRATAMIENTO (Step 1 IDSA 2025):</b>
+                        <ul style="list-style:disc; padding-left:14px; margin:2px 0;">
+                            <li><b>cUTI SIN sepsis</b> → empírico de menor espectro (cefalosporina 3ª/4ª gen., Piperacilina/Tazobactam, fluoroquinolona). NO iniciar con carbapenémico ni agentes nuevos rutinariamente.</li>
+                            <li><b>cUTI CON sepsis</b> (Sepsis-3: SOFA ≥ 2 o qSOFA/SIRS positivo) → mismas opciones, pero guiado por <b>antibiograma local</b> (umbral &gt; 90 % en shock, &gt; 80 % en sepsis sin shock).</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-sub" style="border-left:3px solid #6b21a8; margin-top:5px;">
+                        <div style="font-weight:700; color:#581c87; font-size:8.2pt;">BACTERIURIA ASINTOMÁTICA<span class="tag upd-tag">USPSTF 2019 / IDSA 2019</span></div>
+                        <div style="font-size:7.8pt;"><b>SOLO TRATAR:</b> (1) Embarazo (urocultivo 12-16 sem); (2) Pre-procedimiento urológico con sangrado de mucosa esperado. <b class="txt-red">NO TRATAR</b> en ancianos, diabéticos, lesión medular, sonda permanente, post-trasplante renal &gt; 1 mes.</div>
+                    </div>
+
+                    <div class="warning-box">
+                        <b>⚠ Piuria sola NO es indicación de tratamiento.</b> Requiere síntomas clínicos. Cambios de color/olor de la orina, sin síntomas urinarios → no es ITU.
+                    </div>
+                </div>
+            </div>
+
+            <!-- PROCESO 4 PASOS IDSA 2025 -->
+            <div class="box">
+                <div class="box-header" style="background:#065f46;">2. Proceso de 4 pasos (IDSA 2025) — Elección del empírico en cUTI<span class="tag new-tag">NUEVA</span></div>
+                <div class="box-content" style="background:#f8fafc;">
+                    <div style="font-size:7.8pt;">
+                        <div style="margin-bottom:3px;"><b style="color:#1e40af;">PASO 1.</b> Evalúe <b>severidad</b>: ¿hay sepsis (Sepsis-3) o no? Define amplitud del espectro inicial.</div>
+                        <div style="margin-bottom:3px;"><b style="color:#1e40af;">PASO 2.</b> Evalúe <b>factores de riesgo de uropatógeno resistente</b>:</div>
+                        <ul style="list-style:disc; padding-left:18px; margin:0 0 3px 0; font-size:7.6pt;">
+                            <li>Patógeno resistente aislado en cultivos previos (3-6 meses) → evitar ese antibiótico.</li>
+                            <li>Exposición a fluoroquinolona en últimos 12 meses → evitar fluoroquinolona.</li>
+                            <li>Aplicar scores institucionales: BLEE, Pseudomonas, Giannella (ver col. 1B).</li>
+                        </ul>
+                        <div style="margin-bottom:3px;"><b style="color:#1e40af;">PASO 3.</b> Considere <b>factores del paciente</b>: alergias, función renal, interacciones, embarazo, contraindicaciones.</div>
+                        <div><b style="color:#1e40af;">PASO 4.</b> Si <b>sepsis</b>: consulte <b>antibiograma local, reciente y relevante</b>. Elija antibiótico con susceptibilidad &gt; 90 % (shock) o &gt; 80 % (sepsis sin shock).</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SCORE BLEE -->
+            <div class="box">
+                <div class="box-header" style="background:#1e293b;">3A. Factores de riesgo BLEE</div>
+                <div class="box-content">
+                    <div style="font-size:7.4pt; font-style:italic; color:#475569; margin-bottom:5px;">Corte ≥ 8 puntos = alto riesgo BLEE (criterios institucionales adaptados de evidencia disponible).</div>
+                    <div class="score-row"><span>Sonda vesical o catéter (30 d)</span><span class="points">+5</span></div>
+                    <div class="score-row"><span>Transferencia de otra institución</span><span class="points">+4</span></div>
+                    <div class="score-row"><span>Cefalosporinas o quinolonas (3 m)</span><span class="points">+3</span></div>
+                    <div class="score-row"><span>Hospitalización (12 m)</span><span class="points">+2</span></div>
+                    <div class="score-row"><span>Comorbilidad: Insuficiencia Renal Crónica, inmunosupresión</span><span class="points">+2</span></div>
+                    <div class="score-row"><span>Edad ≥ 65 años + Charlson ≥ 4</span><span class="points">+2</span></div>
+                    <div class="score-row"><span>BLEE previo documentado (12 m)</span><span class="points">+5</span></div>
+                </div>
+            </div>
+
+            <!-- SCORE PSEUDOMONAS -->
+            <div class="box">
+                <div class="box-header" style="background:#1e293b;">3B. Factores de riesgo <i>Pseudomonas aeruginosa</i></div>
+                <div class="box-content">
+                    <div style="font-size:7.4pt; font-style:italic; color:#475569; margin-bottom:5px;">≥ 2 factores = cobertura empírica anti-Pseudomonas.</div>
+                    <div class="score-row"><span>Aislamiento previo de <i>Pseudomonas</i></span><span class="points">✓</span></div>
+                    <div class="score-row"><span>Neutropenia febril o instrumentación urológica reciente</span><span class="points">✓</span></div>
+                    <div class="score-row"><span>Uso de antipseudomónicos (6 m)</span><span class="points">✓</span></div>
+                    <div class="score-row"><span>Hospitalización reciente (3 m)</span><span class="points">✓</span></div>
+                    <div class="score-row"><span>Cefalosporinas o fluoroquinolonas amplias previas</span><span class="points">✓</span></div>
+                    <div class="score-row"><span>Anomalía urológica estructural / urostomía</span><span class="points">✓</span></div>
+                </div>
+            </div>
+
+            <!-- SCORE GIANELLA -->
+            <div class="box">
+                <div class="box-header" style="background:#7f1d1d;">3C. Score Giannella (colonización CRE → infección)</div>
+                <div class="box-content">
+                    <div style="font-size:7.4pt; font-style:italic; color:#475569; margin-bottom:5px;">Validado externamente (OXA-48, 2025). Predice infección por CRE en pacientes colonizados. Corte ≥ 7.</div>
+                    <div class="score-row"><span>Colonización (no rectal)</span><span class="points">+5</span></div>
+                    <div class="score-row"><span>Quimioterapia o radioterapia</span><span class="points">+4</span></div>
+                    <div class="score-row"><span>Cirugía abdominal reciente</span><span class="points">+3</span></div>
+                    <div class="score-row"><span>Paciente en UCI</span><span class="points">+2</span></div>
+                    <div style="margin-top:5px; display:grid; grid-template-columns:1fr 1fr; gap:4px; text-align:center; font-size:7.8pt; font-weight:700;">
+                        <div style="background:#dcfce7; border:1px solid #4ade80; border-radius:3px; padding:3px; color:#14532d;">&lt; 7: NO tratar empíricamente CRE</div>
+                        <div style="background:#fee2e2; border:1px solid #f87171; border-radius:3px; padding:3px; color:#7f1d1d;">≥ 7: Cubrir CRE/KPC empírico</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SCORE INCREMENT-CPE -->
+            <div class="box">
+                <div class="box-header" style="background:#7f1d1d;">3D. Score INCREMENT-CPE (mortalidad)</div>
+                <div class="box-content">
+                    <div style="font-size:7.4pt; font-style:italic; color:#475569; margin-bottom:5px;">Predice mortalidad a 14 días en CPE confirmada. Decide monoterapia vs combinación dirigida.</div>
+                    <div class="score-row"><span>Sepsis severa o shock séptico al inicio</span><span class="points">+5</span></div>
+                    <div class="score-row"><span>Score de Pitt ≥ 6</span><span class="points">+4</span></div>
+                    <div class="score-row"><span>Score de Charlson ≥ 2</span><span class="points">+3</span></div>
+                    <div class="score-row"><span>Foco NO biliar NI urinario</span><span class="points">+3</span></div>
+                    <div style="margin-top:5px; display:grid; grid-template-columns:1fr 1fr; gap:4px; text-align:center; font-size:7.8pt; font-weight:700;">
+                        <div style="background:#dcfce7; border:1px solid #4ade80; border-radius:3px; padding:3px; color:#14532d;">0–7: MONOTERAPIA dirigida</div>
+                        <div style="background:#fee2e2; border:1px solid #f87171; border-radius:3px; padding:3px; color:#7f1d1d;">8–15: COMBINADA dirigida</div>
+                    </div>
+                    <div class="pearl"><b>Nota:</b> Foco urinario y biliar tienen menor mortalidad → habitualmente monoterapia con nuevo β-lactámico/inhibidor (Ceftazidima/Avibactam, Meropenem/Vaborbactam) es suficiente (IDSA AMR 2024).</div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ============== COLUMNA 2: DIAGNÓSTICO + TRATAMIENTO ============== -->
+        <div>
+
+            <!-- DIAGNÓSTICO -->
+            <div class="box">
+                <div class="box-header">4. Diagnóstico y Laboratorio</div>
+                <div class="box-content" style="background:#f8fafc; font-size:8pt;">
+                    <ul style="list-style:disc; padding-left:18px; margin:0; line-height:1.4;">
+                        <li><b>ITU no complicada:</b> diagnóstico clínico. Tira reactiva (esterasa leucocitaria + nitritos) suficiente; <b class="txt-red">NO urocultivo de rutina</b> (excepto varón, sospecha de complicación o fracaso terapéutico).</li>
+                        <li><b>ITU complicada (cUTI):</b> <b>urocultivo + antibiograma OBLIGATORIO</b> antes de antibiótico. Biometría hemática, creatinina, Proteína C reactiva.</li>
+                        <li><b>cUTI con sepsis:</b> hemocultivos × 2 pre-antibiótico, lactato, gasometría. <b>Antibiótico &lt; 1 hora</b>. Calcular SOFA / qSOFA.</li>
+                        <li><b>Imagen (ecografía / tomografía):</b> sepsis grave, sospecha de obstrucción/absceso/litiasis, falla de tratamiento a 48-72 h, varón con pielonefritis, diabetes mal controlada (pielonefritis enfisematosa).</li>
+                        <li><b>NO indicaciones de urocultivo:</b> cistitis no complicada con respuesta clínica, bacteriuria asintomática (no embarazada/no pre-quirúrgica), control post-tratamiento rutinario.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- TRATAMIENTO AMBULATORIO -->
+            <div class="box">
+                <div class="box-header" style="background:#312e81;">5. ITU NO complicada (sin fiebre · sin signos sistémicos)</div>
+                <div class="box-content">
+
+                    <!-- CISTITIS NO COMPLICADA MUJER -->
+                    <div style="background:#f0fdf4; border-left:3px solid #22c55e; padding:6px; margin-bottom:5px; border-radius:2px;">
+                        <div style="font-weight:700; color:#14532d; font-size:8.2pt; text-transform:uppercase; margin-bottom:3px;">Cistitis NO complicada — MUJER no embarazada</div>
+                        <table class="t-custom">
+                            <tr><td style="font-weight:700; width:35%;">1.ª LÍNEA</td><td><b>Fosfomicina trometamol 3 g vía oral dosis única</b> · alternativa: <b>Nitrofurantoína 100 mg vía oral cada 6 h × 5 días</b></td></tr>
+                            <tr><td style="font-weight:700;">2.ª LÍNEA</td><td>Trimetoprima/Sulfametoxazol 160/800 mg vía oral cada 12 h × 3 días (solo si resistencia local &lt; 20 %) · Cefalexina 500 mg cada 12 h × 5-7 días</td></tr>
+                            <tr><td style="font-weight:700; color:#991b1b;">EVITAR</td><td class="txt-red">Fluoroquinolonas (NO 1.ª línea — daño colateral) · Amoxicilina/Ampicilina empíricas (alta resistencia)</td></tr>
+                        </table>
+                    </div>
+
+                    <!-- CISTITIS NO COMPLICADA VARÓN — NUEVO -->
+                    <div style="background:#eff6ff; border-left:3px solid #3b82f6; padding:6px; margin-bottom:5px; border-radius:2px;">
+                        <div style="font-weight:700; color:#1e3a8a; font-size:8.2pt; text-transform:uppercase; margin-bottom:3px;">🆕 Cistitis NO complicada — VARÓN<span class="tag new-tag">IDSA 2025</span></div>
+                        <div style="font-size:7.8pt; margin-bottom:3px;">
+                            Varón con disuria/polaquiuria <b>SIN fiebre, SIN dolor lumbar, SIN dolor perineal/prostático</b>: clasifica como NO complicada (IDSA 2025). <b>Urocultivo recomendado</b> (a diferencia de mujer).
+                        </div>
+                        <table class="t-custom">
+                            <tr><td style="font-weight:700; width:35%;">1.ª LÍNEA</td><td><b>Nitrofurantoína</b> 100 mg vía oral cada 6 h × <b>7 días</b> (mínimo recomendado en varón) <b>O</b> <b>Trimetoprima/Sulfametoxazol</b> 160/800 mg cada 12 h × 7 días (si sensible)</td></tr>
+                            <tr><td style="font-weight:700;">Alternativa</td><td>Cefalexina 500 mg cada 12 h × 7 días · Amoxicilina/Ácido Clavulánico 875/125 mg cada 12 h × 7 días</td></tr>
+                        </table>
+                        <div class="warning-box">
+                            <b>⚠ Si aparece fiebre, dolor perineal, dolor a la palpación prostática, retención urinaria o síntomas obstructivos</b> → sospechar <b>prostatitis aguda</b> → reclasificar como cUTI y tratar 10-14 días con ceftriaxona/fluoroquinolona/TMP-SMX según antibiograma.
+                        </div>
+                    </div>
+
+                    <div class="pearl"><b>Fosfomicina dosis única en varón:</b> evidencia limitada en cistitis masculina; preferir esquemas multidosis 7 días.</div>
+                </div>
+            </div>
+
+            <!-- TRATAMIENTO cUTI -->
+            <div class="box">
+                <div class="box-header" style="background:#7f1d1d;">6. ITU COMPLICADA (cUTI) — Estratificada por presencia de sepsis<span class="tag new-tag">IDSA 2025</span></div>
+                <div class="box-content">
+                    <div style="background:#fef2f2; border:1px solid #fca5a5; padding:5px; margin-bottom:5px; border-radius:3px; text-align:center;">
+                        <div style="font-size:8pt; font-weight:900; color:#7f1d1d;">⏱ Si sepsis: antibiótico &lt; 1 hora · Urocultivo + hemocultivos × 2 PRE-antibiótico</div>
+                    </div>
+
+                    <table class="t-custom">
+                        <tr>
+                            <td style="font-weight:700; width:32%; color:#15803d;">cUTI SIN sepsis<br><span style="font-size:7pt; font-weight:400; color:#64748b;">(IDSA 2025 Step 1)</span></td>
+                            <td>
+                                <b>Ambulatorio (estable, tolera vía oral):</b><br>
+                                Ceftriaxona 1 g intravenoso/intramuscular dosis única, luego vía oral × 5-7 d (Ciprofloxacina 500 mg c/12 h o Levofloxacina 750 mg c/24 h o Cefpodoxima 200 mg c/12 h × 10 d).<br>
+                                <b>Hospitalizado:</b> Ceftriaxona 2 g intravenoso cada 24 h <b>O</b> Piperacilina/Tazobactam 4.5 g cada 6 h infusión 4 h <b>O</b> Levofloxacina 750 mg cada 24 h.<br>
+                                <b class="txt-red" style="font-size:7.3pt;">NO iniciar con carbapenémico ni agente nuevo (Ceftazidima/Avibactam, Cefiderocol) rutinariamente en cUTI sin sepsis — stewardship.</b>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight:700; color:#9a3412;">cUTI con riesgo BLEE (Score ≥ 8)<br>SIN sepsis</td>
+                            <td>
+                                <b>Ertapenem 1 g intravenoso cada 24 h</b> (preferido) <b>O</b> Piperacilina/Tazobactam 4.5 g cada 6 h infusión extendida 4 h (solo si CIM ≤ 8 y NO bacteriemia).<br>
+                                Step-down oral si antibiograma sensible.
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight:700; color:#7f1d1d;">cUTI CON sepsis (Sepsis-3)<br><span style="font-size:7pt; font-weight:400; color:#64748b;">SOFA ≥ 2 o qSOFA+</span></td>
+                            <td>
+                                <b>Antibiograma local OBLIGATORIO</b> (umbral &gt; 90 % en shock, &gt; 80 % en sepsis sin shock).<br>
+                                Opciones según riesgo local: <b>Cefepime 2 g c/8 h infusión 3 h</b>, <b>Piperacilina/Tazobactam 4.5 g c/6 h infusión 4 h</b>, <b>Meropenem 1-2 g c/8 h infusión 3 h</b> (si alto riesgo BLEE/MDR).<br>
+                                <b>+ Amikacina</b> 15-20 mg/kg/día × 48-72 h en shock (resistencia local &lt; 5 %).<br>
+                                Considerar Vancomicina si sospecha <i>Enterococcus faecium</i>.
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight:700; color:#1e40af;">Riesgo <i>Pseudomonas</i> (≥ 2 factores)</td>
+                            <td>
+                                <b>Cefepime</b> 2 g cada 8 h infusión 3 h <b>O Piperacilina/Tazobactam</b> 4.5 g cada 6 h infusión 4 h <b>O Meropenem</b> 2 g cada 8 h infusión 3 h.
+                                <div class="local-pearl" style="margin-top:3px; padding:3px 4px; font-size:7pt;"><b>📍 HGR:</b> Resistencia local Pip/Tazo 44 %, Meropenem 40 %. <b>Combinar con Amikacina</b> 15-20 mg/kg/día × 48-72 h en shock (resistencia local solo 5 %).</div>
+                            </td>
+                        </tr>
+                    </table>
+                    <div class="pearl"><b>DURACIÓN (IDSA 2025):</b> cUTI / pielonefritis: <b>5-7 días</b> con fluoroquinolona (evidencia moderada) <b>o 7 días</b> con no-fluoroquinolona (evidencia muy baja). Bacteriemia urinaria por Gram-negativos: <b>7 días</b> (Yahav 2019, von Dach 2020).</div>
+                    <div class="pearl"><b>EXCEPCIONES (duración prolongada):</b> Absceso renal 14-21 d + drenaje si &gt; 5 cm · Pielonefritis enfisematosa 14-21 d · <b>Prostatitis aguda 10-14 d</b> (sospecha en varón febril) · Bacteriemia sin control de foco · Inmunocompromiso profundo.</div>
+                    <div class="new-box"><b>📌 STEP-DOWN ORAL (IDSA 2025):</b> Pasar a vía oral apenas el paciente esté <b>clínicamente mejorando</b>, <b>tolere vía oral</b> y <b>exista opción oral efectiva</b>. NO esperar afebrilidad prolongada ni "normalización" completa. Aplica también a bacteriemia por Gram-negativos.</div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ============== COLUMNA 3: BLEE/CRE/SÍNDROMES ESPECIALES ============== -->
+        <div>
+
+            <!-- BLEE -->
+            <div class="box">
+                <div class="box-header" style="background:#9a3412;">7. ITU por Enterobacterias BLEE — Manejo dirigido</div>
+                <div class="box-content">
+                    <div class="warning-box">
+                        🚫 <b>CONTRAINDICADO en PIELONEFRITIS o cUTI por BLEE:</b> Fosfomicina oral como INICIO, Nitrofurantoína (no alcanza concentración renal/tisular). Solo válidos en cistitis no complicada o como step-down dirigido.
+                    </div>
+                    <table class="t-custom" style="margin-top:4px;">
+                        <tr>
+                            <td style="font-weight:700; width:30%; color:#15803d;">CISTITIS BLEE</td>
+                            <td><b>Nitrofurantoína</b> 100 mg vía oral cada 6 h × 5-7 d <b>O</b> <b>Fosfomicina</b> 3 g vía oral cada 48-72 h × 3 dosis <b>O</b> <b>Trimetoprima/Sulfametoxazol</b> 160/800 mg cada 12 h × 5-7 d (si sensible) <b>O</b> <b>Pivmecilinam</b><span class="star">*</span> 400 mg cada 8 h × 5-7 d.</td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight:700; color:#9a3412;">PIELONEFRITIS / cUTI BLEE no bacteriémica</td>
+                            <td>
+                                <b>1.ª línea: Ertapenem</b> 1 g intravenoso cada 24 h × 5-7 d (carbapenem-sparing al pasar a oral cuando posible).<br>
+                                Alternativa: <b>Piperacilina/Tazobactam</b> 4.5 g intravenoso cada 6 h infusión extendida 4 h (solo si CIM ≤ 8 y NO bacteriemia).
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight:700; color:#7f1d1d;">BLEE BACTERIÉMICA</td>
+                            <td>
+                                <b class="txt-red">Meropenem</b> 1-2 g intravenoso cada 8 h infusión extendida 3 h × 7 días.<br>
+                                <span class="txt-red" style="font-size:7.3pt;">⚠ Piperacilina/Tazobactam NO se recomienda (estudio MERINO 2018: mayor mortalidad). Si shock, sumar Amikacina 15-20 mg/kg/día × 48-72 h por sinergia.</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight:700; color:#15803d;">STEP-DOWN ORAL</td>
+                            <td>
+                                Tras mejoría clínica: <b>Fosfomicina trometamol</b> 3 g cada 48-72 h × 3-5 dosis (FOREST 2022) <b>O</b> <b>Trimetoprima/Sulfametoxazol</b> si sensible <b>O</b> <b>Ciprofloxacina</b> si sensible.
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <!-- CRE/KPC -->
+            <div class="box">
+                <div class="box-header" style="background:#581c87;">8. CRE / KPC — Carbapenem-resistant Enterobacterales</div>
+                <div class="box-content">
+                    <table class="t-custom">
+                        <tr>
+                            <td style="font-weight:700; width:30%; color:#15803d;">CRE solo CISTITIS (afebril)</td>
+                            <td><b>Si sensible:</b> Ciprofloxacina 500 mg cada 12 h <b>O</b> Nitrofurantoína 100 mg cada 6 h × 5-7 d <b>O</b> Fosfomicina 3 g cada 48-72 h × 3 dosis <b>O</b> Trimetoprima/Sulfametoxazol. Amikacina 15 mg/kg cada 24 h si oral no disponible.</td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight:700; color:#7f1d1d;">CRE pielonefritis / bacteriemia (KPC o serina-carbapenemasa)</td>
+                            <td>
+                                <b>Ceftazidima/Avibactam<span class="star">*</span></b> 2.5 g intravenoso cada 8 h infusión 2 h × 7 días<br>
+                                <b>O Meropenem/Vaborbactam<span class="star">*</span></b> 4 g cada 8 h infusión 3 h<br>
+                                <b>O Imipenem/Relebactam<span class="star">*</span></b> 1.25 g cada 6 h
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight:700; color:#581c87;">CRE con METALO-BETA-LACTAMASA (NDM, VIM, IMP)</td>
+                            <td>
+                                <b>Ceftazidima/Avibactam<span class="star">*</span></b> 2.5 g cada 8 h <b>+ Aztreonam<span class="star">*</span></b> 2 g cada 8 h (administración simultánea para neutralizar MBL)<br>
+                                <b>O Cefiderocol<span class="star">*</span></b> 2 g intravenoso cada 8 h infusión 3 h (APEKS-cUTI: no inferior a Imipenem)
+                            </td>
+                        </tr>
+                    </table>
+                    <div class="warning-box"><b>NO usar Tigeciclina<span class="star">*</span> en ITU</b> (concentraciones urinarias bajas, mayor mortalidad). <b>Polimixinas</b> (Colistina/Polimixina B) son ahora <b>opción de último recurso</b> solo si no hay alternativas (IDSA AMR 2024).</div>
+                </div>
+            </div>
+
+            <!-- SÍNDROMES ESPECIALES -->
+            <div class="box">
+                <div class="box-header" style="background:#1e3a8a;">9. Síndromes especiales</div>
+                <div class="box-content">
+                    <table class="t-custom">
+                        <tr>
+                            <td style="font-weight:700; width:30%; color:#9a3412;">PROSTATITIS AGUDA bacteriana<br>(varón febril)</td>
+                            <td>
+                                <b>Ceftriaxona</b> 1-2 g intravenoso cada 24 h (severa) o vía oral si leve.<br>
+                                Step-down: <b>Ciprofloxacina</b> 500 mg cada 12 h <b>O Levofloxacina</b> 750 mg cada 24 h <b>O Trimetoprima/Sulfametoxazol</b> 160/800 cada 12 h (si sensible).<br>
+                                <b>Duración: 10-14 días</b> (IDSA 2025 cUTI: subgrupo con duración extendida sobre 7 días estándar).
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight:700; color:#581c87;">PROSTATITIS CRÓNICA bacteriana</td>
+                            <td>
+                                <b>Ciprofloxacina</b> 500 mg cada 12 h <b>O Levofloxacina</b> 500-750 mg cada 24 h × <b>4-6 semanas</b>.<br>
+                                Alternativa si quinolona-resistente: <b>Fosfomicina trometamol</b> 3 g cada 48-72 h × 6 semanas (evidencia emergente).
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight:700; color:#7f1d1d;">ABSCESO RENAL</td>
+                            <td>Ceftriaxona 2 g cada 24 h + Amikacina 15 mg/kg cada 24 h (o según antibiograma). Drenaje percutáneo si &gt; 5 cm o falla a 48-72 h. <b>Duración: 14-21 días</b>.</td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight:700; color:#1e3a8a;">ITU ASOCIADA A CATÉTER (CAUTI)</td>
+                            <td>
+                                <b class="txt-red">Retirar o cambiar el catéter</b> antes/durante la antibioticoterapia (esencial). Tratar solo si síntomas (bacteriuria asintomática NO se trata).<br>
+                                Esquemas según presencia de sepsis y riesgo MDR. <b>Duración: 7 días</b> (resolución rápida); 10-14 d si respuesta lenta.
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight:700; color:#0e7490;">CANDIDURIA</td>
+                            <td>
+                                <b>Asintomática:</b> NO tratar (excepto neutropénicos, prematuros, pre-procedimiento urológico) — retirar sonda.<br>
+                                <b>Sintomática (cistitis):</b> Fluconazol 200 mg vía oral cada 24 h × 14 días (si sensible).<br>
+                                <b>Pielonefritis por <i>Candida</i>:</b> Fluconazol 200-400 mg (3-6 mg/kg) IV/VO × 14 d. Si <i>C. krusei/glabrata</i> resistente: Anfotericina B desoxicolato 0.3-0.6 mg/kg/d × 1-7 d (única azol-independiente que se excreta activa en orina).<br>
+                                <span class="txt-red" style="font-size:7.2pt;">⚠ Echinocandinas (Caspofungina, Micafungina) NO alcanzan concentración urinaria útil.</span>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <!-- QR -->
+            <div style="display:flex; align-items:center; justify-content:space-between; background:white; border:1px solid #cbd5e1; border-radius:4px; padding:6px 8px; margin-top:4px;">
+                <div style="padding-right:8px;">
+                    <div style="font-size:8.5pt; font-weight:900; color:#1e293b; text-transform:uppercase; line-height:1.1; margin-bottom:2px;">Biblioteca PROA HGR-IESS</div>
+                    <div style="font-size:7.2pt; color:#64748b;">Escanee para acceder a todas las guías clínicas rápidas.</div>
+                </div>
+                <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://github.com/proa-hgr-iess" alt="Código QR" style="width:60px; height:60px; border:2px solid #1e293b; padding:1px; border-radius:2px;">
+            </div>
+        </div>
+    </div>
+
+    <!-- LEYENDA NO DISPONIBLES -->
+    <div class="footer-box">
+        <div style="background:#fef2f2; border:1px solid #fca5a5; border-radius:3px; padding:6px 8px;">
+            <div style="font-weight:900; color:#991b1b; text-transform:uppercase; font-size:8pt; margin-bottom:2px;">
+                <span class="star">*</span> Antibióticos NO disponibles en Cuadro Nacional de Medicamentos Básicos del Ecuador (CNMB, 11.ª revisión 2022)
+            </div>
+            <div style="font-size:7.4pt; color:#334155;">
+                Requieren <b>importación especial / autorización Comité PROA</b>: <b>Ceftolozano/Tazobactam</b>, <b>Ceftazidima/Avibactam</b>, <b>Meropenem/Vaborbactam</b>, <b>Imipenem/Relebactam</b>, <b>Cefiderocol</b>, <b>Aztreonam</b>, <b>Pivmecilinam</b>, <b>Tigeciclina</b>, <b>Plazomicina</b>.
+            </div>
+        </div>
+        <div style="text-align:center; margin-top:4px; font-style:italic; font-size:7pt; color:#64748b;">
+            Página 1 de 2 — Continúa página siguiente: Embarazo, Pediatría y poblaciones con manejo individualizado. Ajustar dosis según función renal, peso y monitoreo terapéutico.
+        </div>
+    </div>
+</div>
+
+<!-- ====================================================================== -->
+<!-- PÁGINA 2 — A4 VERTICAL — POBLACIONES CON MANEJO INDIVIDUALIZADO       -->
+<!-- ====================================================================== -->
+<div class="page-container page-special preview-box page-special-preview">
+
+    <div class="doc-header">
+        <div style="width:72%;">
+            <div class="h1-main header-font" style="font-size:18pt;">INFECCIÓN DEL TRACTO URINARIO (ITU)</div>
+            <div class="h2-sub header-font">POBLACIONES CON MANEJO INDIVIDUALIZADO — EMBARAZO · PEDIATRÍA · ITU RECURRENTE · TRASPLANTE</div>
+        </div>
+        <div style="width:28%; text-align:right;">
+            <div class="h-meta-1">Hospital General Riobamba — IESS</div>
+            <div class="h-meta-2">COMITÉ PROA · v2.1 · 2026</div>
+        </div>
+    </div>
+
+    <div class="page-title-bar">PÁGINA 2 — Poblaciones que requieren manejo individualizado (fuera del esquema uncomplicated/complicated estándar IDSA 2025)</div>
+
+    <div class="new-box" style="margin-bottom:8px; font-size:8pt;">
+        <b>📌 NOTA CONCEPTUAL IDSA 2025:</b> Estas poblaciones se manejan con consideraciones específicas. Algunas (embarazada con pielonefritis, sondado con sepsis) caen dentro de cUTI con sepsis; otras (cistitis simple en lactancia, ITU recurrente) requieren reglas propias. Use la página 1 como marco y esta página para los matices específicos.
+    </div>
+
+    <!-- ===================== EMBARAZO ===================== -->
+    <div class="section-title section-preg">🤰 EMBARAZO Y LACTANCIA</div>
+
+    <div class="box">
+        <div class="box-header" style="background:#9d174d;">1. Tamizaje y bacteriuria asintomática</div>
+        <div class="box-content preg-bar">
+            <ul style="list-style:disc; padding-left:18px; margin:0; font-size:8pt; line-height:1.4;">
+                <li><b>USPSTF 2019 (Grado B):</b> tamizaje con <b>urocultivo a las 12-16 semanas</b> o en primera visita prenatal si tardía.</li>
+                <li><b>Bacteriuria asintomática (≥ 100 000 UFC/mL):</b> TRATAR siempre — reduce pielonefritis 75 % y parto pretérmino.</li>
+                <li><b>Toda ITU sintomática en embarazo se trata empíricamente</b> por riesgo de progresión a pielonefritis y parto pretérmino.</li>
+                <li><b>Urocultivo de control</b> 1-2 semanas post-tratamiento y mensual hasta el parto si bacteriuria recurrente.</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="layout-2col">
+        <div>
+            <div class="box">
+                <div class="box-header" style="background:#9d174d;">2a. Bacteriuria asintomática / Cistitis en embarazo</div>
+                <div class="box-content">
+                    <table class="t-custom">
+                        <tr><td style="font-weight:700; width:30%;">1.ª línea</td><td><b>Fosfomicina trometamol</b> 3 g vía oral dosis única (categoría B) — eficacia ~80-90 %.</td></tr>
+                        <tr><td style="font-weight:700;">Alternativa</td><td><b>Cefuroxima axetilo</b> 250-500 mg vía oral cada 12 h × 5-7 días (B) <b>O Cefalexina</b> 500 mg cada 6 h × 5-7 d <b>O Amoxicilina/Ácido Clavulánico</b> 875/125 mg cada 12 h × 5-7 d.</td></tr>
+                        <tr>
+                            <td style="font-weight:700; color:#9a3412;">Nitrofurantoína</td>
+                            <td>
+                                100 mg vía oral cada 6 h × 5-7 días (categoría B).<br>
+                                <span class="txt-red" style="font-size:7.3pt;">⚠ EVITAR en 1.er trimestre (asociación débil a malformaciones) y desde la <b>semana 36 hasta el parto</b> (riesgo de anemia hemolítica neonatal por deficiencia G6PD).</span>
+                            </td>
+                        </tr>
+                        <tr><td style="font-weight:700; color:#991b1b;">EVITAR</td><td class="txt-red">Fluoroquinolonas (C) · Tetraciclinas/Doxiciclina (D) · Trimetoprima/Sulfametoxazol (D en 1.er y 3.er trimestre) · Aminoglucósidos (D).</td></tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div>
+            <div class="box">
+                <div class="box-header" style="background:#9d174d;">2b. Pielonefritis en embarazo (hospitalizar)</div>
+                <div class="box-content">
+                    <table class="t-custom">
+                        <tr><td style="font-weight:700; width:30%;">1.ª línea</td><td><b>Ceftriaxona</b> 1-2 g intravenoso cada 24 h × 7 días (categoría B). Step-down a Cefuroxima axetilo o Cefalexina cuando clínicamente mejorando (IDSA 2025 step-down).</td></tr>
+                        <tr><td style="font-weight:700;">Alternativa</td><td><b>Ampicilina/Sulbactam</b> 1.5-3 g intravenoso cada 6 h (B) <b>O Cefepime</b> 1-2 g cada 8-12 h (B).</td></tr>
+                        <tr><td style="font-weight:700; color:#9a3412;">Riesgo BLEE</td><td><b>Ertapenem</b> 1 g intravenoso cada 24 h × 7 días (B) <b>O Meropenem</b> 1 g cada 8 h (B) si bacteriemia/shock.</td></tr>
+                        <tr><td style="font-weight:700; color:#1e40af;">Sepsis severa</td><td><b>Piperacilina/Tazobactam</b> 4.5 g cada 6-8 h (B) <b>O Meropenem</b> 1 g cada 8 h (B). Vancomicina (C) si SARM o <i>Enterococcus</i> resistente — usar si beneficio &gt; riesgo.</td></tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="box">
+        <div class="box-header" style="background:#9d174d;">3. Profilaxis ITU recurrente en embarazo · Lactancia</div>
+        <div class="box-content" style="font-size:7.8pt; line-height:1.4;">
+            <b>Indicación:</b> ≥ 2 ITU en embarazo o pielonefritis previa: <b>Cefalexina</b> 250 mg vía oral en la noche <b>O Nitrofurantoína</b> 50-100 mg en la noche (evitar a término) hasta 4-6 semanas postparto.<br>
+            <b>Lactancia:</b> seguros — Amoxicilina, Amoxicilina/Ácido Clavulánico, Cefalosporinas, Nitrofurantoína (precaución en lactante &lt; 1 mes y deficiencia G6PD), Fosfomicina. Trimetoprima/Sulfametoxazol seguro tras 1 mes de edad del lactante (evitar en prematuros, ictericia, deficiencia G6PD).
+        </div>
+    </div>
+
+    <!-- ===================== PEDIATRÍA ===================== -->
+    <div class="epid-bar ped-bar" style="margin-top:8px;">
+        <span class="tag" style="background:#0e7490;">PEDIATRÍA</span>
+        <i>E. coli</i> 70-90 % de ITU pediátrica. BLEE pediátrica HGR-IESS aprox. 18 % (<i>E. coli</i>) y 44 % (<i>Klebsiella pneumoniae</i>). Sensibilidad conservada a Cefalosporinas 3.ª gen. en cepas no-BLEE.
+    </div>
+
+    <div class="section-title section-ped">👶 PEDIATRÍA — ITU en niños ≥ 2 meses</div>
+
+    <div class="box">
+        <div class="box-header" style="background:#155e75;">1. Diagnóstico y criterios de hospitalización</div>
+        <div class="box-content" style="background:#ecfeff;">
+            <ul style="list-style:disc; padding-left:18px; margin:0; font-size:8pt; line-height:1.4;">
+                <li><b>Urocultivo obligatorio</b> antes de antibiótico. Recolección: chorro medio (continentes), sondaje vesical o punción suprapúbica (no continentes). Bolsa colectora: solo descarta (no diagnostica).</li>
+                <li><b>Criterio diagnóstico:</b> piuria (&gt; 10 leucocitos/µL) + urocultivo ≥ 50 000 UFC/mL (cateterismo) o ≥ 100 000 UFC/mL (chorro medio).</li>
+                <li><b>Hospitalizar si:</b> &lt; 2 meses · sepsis/aspecto tóxico · intolerancia oral · deshidratación · vómitos persistentes · falla ambulatoria 48-72 h · sospecha de obstrucción.</li>
+                <li><b>Ecografía renal/vesical:</b> primera ITU febril en &lt; 24 meses o atípica. <b>Cistouretrografía miccional:</b> ecografía anormal, ITU febril recurrente o atípica.</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="layout-2col">
+        <div>
+            <div class="box">
+                <div class="box-header" style="background:#155e75;">2a. ITU febril / pielonefritis pediátrica — Hospital</div>
+                <div class="box-content">
+                    <table class="t-custom">
+                        <tr><td style="font-weight:700; width:38%;">1.ª línea</td><td><b>Ceftriaxona</b> 50-75 mg/kg/día intravenoso cada 24 h (máx 2 g/día) <b>O Cefotaxima</b> 150 mg/kg/día cada 8 h.</td></tr>
+                        <tr><td style="font-weight:700;">Neonato &lt; 2 meses</td><td><b>Ampicilina</b> 100-200 mg/kg/día cada 6-8 h <b>+ Gentamicina</b> 5-7.5 mg/kg/día cada 24 h <b>O + Cefotaxima</b>.</td></tr>
+                        <tr><td style="font-weight:700; color:#9a3412;">Sospecha BLEE</td><td><b>Meropenem</b> 60 mg/kg/día IV cada 8 h infusión 3 h (máx 6 g/día) <b>O Ertapenem</b> 15 mg/kg cada 12 h (3 m-12 a) / 1 g cada 24 h (&gt;13 a).</td></tr>
+                        <tr><td style="font-weight:700; color:#15803d;">Step-down vía oral</td><td>Tras mejoría clínica, según antibiograma: <b>Cefixima</b> 8 mg/kg/día cada 12-24 h <b>O Amoxicilina/Ácido Clavulánico</b> 40 mg/kg/día cada 8-12 h.</td></tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div>
+            <div class="box">
+                <div class="box-header" style="background:#155e75;">2b. Cistitis pediátrica — Ambulatorio</div>
+                <div class="box-content">
+                    <table class="t-custom">
+                        <tr><td style="font-weight:700; width:38%;">1.ª línea</td><td><b>Cefalexina</b> 50 mg/kg/día vía oral cada 6-8 h × 3-5 días (&gt; 24 meses) o 7 días (&lt; 24 meses) <b>O Cefixima</b> 8 mg/kg/día.</td></tr>
+                        <tr><td style="font-weight:700;">Alternativas</td><td><b>Nitrofurantoína</b> 5-7 mg/kg/día cada 6 h × 5 d (&gt; 1 mes, NO si pielonefritis) <b>O Trimetoprima/Sulfametoxazol</b> 6-12 mg/kg/día (componente TMP) cada 12 h (si sensible).</td></tr>
+                        <tr><td style="font-weight:700; color:#991b1b;">Evitar</td><td class="txt-red">Fluoroquinolonas (no 1.ª línea — toxicidad cartilaginosa potencial; solo si no hay alternativa) · Tetraciclinas/Doxiciclina &lt; 8 a.</td></tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="layout-2col">
+        <div class="box">
+            <div class="box-header" style="background:#155e75;">Duración — Pediatría</div>
+            <div class="box-content">
+                <ul style="list-style:disc; padding-left:18px; margin:0; font-size:8pt; line-height:1.4;">
+                    <li>Cistitis &gt; 24 meses: <b>3-5 días</b> (AAP Hospital Pediatrics 2024).</li>
+                    <li>Cistitis &lt; 24 meses: <b>7 días</b>.</li>
+                    <li>Pielonefritis / ITU febril: <b>7-10 días</b>.</li>
+                    <li>Neonato (&lt; 2 meses): <b>10-14 días</b>.</li>
+                    <li>ITU con bacteriemia: <b>10-14 días</b> (mínimo 7 d IV).</li>
+                </ul>
+            </div>
+        </div>
+        <div class="box">
+            <div class="box-header" style="background:#155e75;">Profilaxis ITU pediátrica</div>
+            <div class="box-content" style="font-size:7.8pt; line-height:1.4;">
+                <b>Indicaciones:</b> reflujo vesicoureteral grado III-V · ITU febril recurrente (≥ 2/6 m o ≥ 3/año) sin reflujo demostrado.<br>
+                <b>Esquemas:</b> Trimetoprima/Sulfametoxazol 2 mg/kg/noche <b>O</b> Nitrofurantoína 1-2 mg/kg/noche <b>O</b> Cefalexina 10 mg/kg/noche.<br>
+                Reevaluar cada 6-12 meses.
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== ITU RECURRENTE / UROLÓGICAS ===================== -->
+    <div class="section-title section-uro" style="margin-top:8px;">🔁 ITU RECURRENTE Y ESCENARIOS UROLÓGICOS</div>
+
+    <div class="layout-2col">
+        <div class="box">
+            <div class="box-header" style="background:#6d28d9;">ITU recurrente en mujer (AUA/CUA/SUFU 2025)</div>
+            <div class="box-content" style="font-size:7.8pt; line-height:1.4;">
+                <b>Definición:</b> ≥ 2 ITU sintomáticas en 6 meses o ≥ 3 en 12 meses, con urocultivo positivo.<br>
+                <b>Medidas no antibióticas (1.ª línea):</b>
+                <ul style="list-style:disc; padding-left:18px; margin:3px 0;">
+                    <li>Hidratación abundante (≥ 1.5 L/día adicional) — reduce 50 % recurrencias.</li>
+                    <li>Estrógenos vaginales tópicos en postmenopáusicas (alta evidencia).</li>
+                    <li>D-manosa 2 g/día (evidencia moderada).</li>
+                    <li>Arándano (cranberry) — evidencia limitada pero seguro.</li>
+                </ul>
+                <b>Profilaxis antibiótica (si no respuesta a no antibióticas):</b>
+                <ul style="list-style:disc; padding-left:18px; margin:3px 0;">
+                    <li><b>Continua:</b> Nitrofurantoína 50-100 mg, Trimetoprima/Sulfametoxazol 40/200 mg, Cefalexina 125-250 mg — todos en una toma nocturna × 3-12 meses.</li>
+                    <li><b>Postcoital:</b> misma dosis tras coito (si patrón asociado).</li>
+                    <li><b>Auto-iniciada</b> con receta anticipada en mujeres bien informadas.</li>
+                </ul>
+            </div>
+        </div>
+        <div class="box">
+            <div class="box-header" style="background:#6d28d9;">Profilaxis pre-procedimiento urológico</div>
+            <div class="box-content" style="font-size:7.8pt; line-height:1.4;">
+                <b>Indicación:</b> procedimientos con sangrado de mucosa (cistoscopia con biopsia, RTU próstata/vejiga, biopsia prostática transrectal, ureteroscopia con litotricia, nefrolitotomía percutánea).<br>
+                <b>Esquema según urocultivo previo:</b>
+                <ul style="list-style:disc; padding-left:18px; margin:3px 0;">
+                    <li>Urocultivo negativo: dosis única pre-procedimiento (Cefazolina 2 g IV o Trimetoprima/Sulfametoxazol 160/800 mg VO).</li>
+                    <li>Bacteriuria conocida: tratar 1-3 días antes según antibiograma.</li>
+                    <li><b>Biopsia transrectal:</b> alta tasa de complicaciones por <i>E. coli</i> BLEE — considerar Ertapenem 1 g intramuscular o Fosfomicina 3 g VO (1 dosis pre + 1 dosis 24 h post) si zona de alta resistencia local.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- TRASPLANTE / INMUNOSUPRESIÓN -->
+    <div class="box">
+        <div class="box-header" style="background:#6d28d9;">Trasplante renal e inmunosupresión profunda</div>
+        <div class="box-content" style="font-size:7.8pt; line-height:1.4;">
+            <b>Bacteriuria asintomática:</b> tratar SOLO en el primer mes post-trasplante. Después: NO tratar de rutina (Cochrane 2019; no reduce infecciones).<br>
+            <b>ITU sintomática:</b> manejar como cUTI (con o sin sepsis); umbral bajo para hospitalizar. Considerar de entrada cobertura BLEE.<br>
+            <b>Esquemas:</b> Ertapenem 1 g IV cada 24 h o Meropenem si sepsis. Ajustar inmunosupresores (interacciones con quinolonas, TMP-SMX y azoles).<br>
+            <b>Decisión individualizada con Infectología y Trasplantología.</b>
+        </div>
+    </div>
+
+    <!-- FOOTER FINAL -->
+    <div class="footer-box">
+        <div style="font-weight:700; color:#1e293b; text-transform:uppercase; font-size:7.5pt; margin-bottom:3px;">Abreviaturas (todas definidas en texto):</div>
+        <div class="ref-text" style="margin-bottom:4px;">
+            <b>ITU:</b> Infección del Tracto Urinario · <b>cUTI:</b> ITU complicada · <b>CAUTI:</b> ITU asociada a catéter · <b>Sepsis-3:</b> definición de sepsis 2016 (disfunción orgánica por respuesta desregulada a infección) · <b>SOFA:</b> Sequential Organ Failure Assessment · <b>qSOFA:</b> SOFA rápido (FR ≥ 22, alteración mental, PAS ≤ 100) · <b>SIRS:</b> Síndrome de Respuesta Inflamatoria Sistémica · <b>BLEE:</b> Beta-Lactamasa de Espectro Extendido · <b>CRE:</b> Enterobacterias Resistentes a Carbapenémicos · <b>KPC:</b> <i>Klebsiella pneumoniae</i> Carbapenemasa · <b>MBL:</b> Metalo-Beta-Lactamasa (NDM, VIM, IMP) · <b>MDR:</b> Multi-Drogo-Resistente · <b>CIM:</b> Concentración Inhibitoria Mínima · <b>UCI:</b> Unidad de Cuidados Intensivos · <b>FDA:</b> Food and Drug Administration · <b>IDSA:</b> Sociedad Americana de Enfermedades Infecciosas · <b>EAU:</b> Asociación Europea de Urología · <b>AUA:</b> Asociación Americana de Urología · <b>USPSTF:</b> Servicio Preventivo de EE.UU. · <b>CNMB:</b> Cuadro Nacional de Medicamentos Básicos · <b>G6PD:</b> Glucosa-6-fosfato deshidrogenasa.
+        </div>
+        <div style="font-weight:700; color:#1e293b; text-transform:uppercase; font-size:7.5pt; margin-bottom:3px;">Referencias clave (evidencia 2014-2025):</div>
+        <ol class="ref-text" style="padding-left:16px; margin:0;">
+            <li><b>IDSA 2025 cUTI</b> — Trautner B, Cortes-Penfield N, Gupta K, et al. Clinical Practice Guideline on Management and Treatment of Complicated Urinary Tract Infections. <i>Clin Infect Dis</i>. 2025 (publicada 17 julio 2025). Endosada por AUA, ESCMID, ASM, SAEM, SHM, SIDP, AMMI-CA.</li>
+            <li><b>Clasificación 2025</b> — Classification of Urinary Tract Infections in 2025: Moving Beyond Uncomplicated and Complicated. <i>Eur Urol Open Sci</i>. 2025;75:44-47.</li>
+            <li>Gupta K, et al. IDSA Guideline — Acute Uncomplicated Cystitis and Pyelonephritis in Women. <i>Clin Infect Dis</i>. 2011 (superada por IDSA 2025 en cUTI).</li>
+            <li><b>EAU 2025</b> — Urological Infections. European Association of Urology Guidelines.</li>
+            <li><b>AUA/CUA/SUFU 2025</b> — Recurrent Uncomplicated UTI in Women — actualización.</li>
+            <li><b>Sepsis-3</b> — Singer M, et al. The Third International Consensus Definitions for Sepsis and Septic Shock. <i>JAMA</i>. 2016;315(8):801-10.</li>
+            <li><b>USPSTF 2019</b> — Screening for Asymptomatic Bacteriuria in Adults. <i>JAMA</i>. 2019;322(12):1188-94.</li>
+            <li><b>FOREST trial</b> — Sojo-Dorado J, et al. Fosfomycin vs Ceftriaxone/Meropenem in bacteremic UTI by MDR <i>E. coli</i>. <i>JAMA Netw Open</i>. 2022;5(1):e2137277.</li>
+            <li>Pujades-Rodriguez M, et al. Fosfomycin vs Ciprofloxacin oral step-down. <i>Clin Infect Dis</i>. 2022;75(2):221-9.</li>
+            <li><b>MERINO</b> — Harris PNA, et al. Piperacilina/Tazobactam vs Meropenem en bacteriemia BLEE. <i>JAMA</i>. 2018;320(10):984-94.</li>
+            <li>Yahav D, et al. Seven vs 14 days antibiotic for Gram-negative bacteremia. <i>Clin Infect Dis</i>. 2019;69(7):1091-8.</li>
+            <li><b>Short vs long cUTI 2025</b> — Meta-análisis 5-7 d = 10-14 d en pielonefritis/cUTI febril. <i>Clin Microbiol Infect</i>. 2025.</li>
+            <li><b>IDSA AMR 2024</b> — Tamma PD, et al. Guidance on AMR Gram-Negative Infections (ESBL, CRE, PsA-DTR). Version 3.0. 2024.</li>
+            <li><b>Giannella score</b> — Giannella M, et al. <i>Clin Microbiol Infect</i>. 2014. Validación OXA-48: <i>Open Forum Infect Dis</i>. 2025;12(12):ofaf723.</li>
+            <li><b>INCREMENT-CPE</b> — Gutiérrez-Gutiérrez B, et al. <i>Lancet Infect Dis</i>. 2017;17(7):726-34.</li>
+            <li><b>APEKS-cUTI</b> — Portsmouth S, et al. Cefiderocol vs Imipenem en cUTI. <i>Lancet Infect Dis</i>. 2018;18(12):1319-28.</li>
+            <li><b>Pediatría:</b> AAP Hospital Pediatrics 2024 — Reducing Antibiotic Duration in Pediatric uUTI. UCSF Consensus Guidelines 2024.</li>
+            <li>IDSA Candidiasis Guideline 2016 (vigente).</li>
+            <li>Ministerio de Salud Pública del Ecuador. CNMB, 11.ª revisión 2022.</li>
+            <li>Análisis acumulado de resistencia antimicrobiana HGR-IESS, 2025.</li>
+        </ol>
+        <div style="text-align:center; margin-top:4px; font-style:italic; font-size:7pt; color:#64748b;">
+            Documento clínico interno HGR-IESS · Comité PROA · v2.1 · 2026 · Clasificación IDSA 2025 corregida · Ajustar dosis según función renal, peso y monitoreo terapéutico.
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
